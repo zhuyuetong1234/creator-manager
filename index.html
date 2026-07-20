@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 创作者动态卡片 - 管理器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header h1 {
+            font-size: 42px;
+            color: white;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .search-bar button:hover {
+            transform: scale(1.05);
+        }
+
+        .creator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+        }
+
+        .creator-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .creator-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            color: white;
+            position: relative;
+        }
+
+        .card-header.pink {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .card-header.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .card-header.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .card-header.orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .card-header .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 15px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+        .card-header .douyin-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-header .stats {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .card-header .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .info-row {
+            margin-bottom: 18px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 15px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .info-value a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 6px;
+        }
+
+        .video-item {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .video-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .video-meta {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .planning-box {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .planning-box .info-label {
+            color: #e65100;
+        }
+
+        .ideas-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .ideas-box .info-label {
+            color: #2e7d32;
+        }
+
+        .other-box {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 4px solid #9e9e9e;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e0e0e0;
+            color: #666;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-bottom: 4px;
+        }
+
+        .wechat-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wechat-icon {
+            font-size: 20px;
+        }
+
+        .add-card {
+            border: 3px dashed rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 20px;
+        }
+
+        .add-card:hover {
+            border-color: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .add-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .stats-summary {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .stat-box .label {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-danger:hover {
+            transform: scale(1.05);
+        }
+
+        .sync-note {
+            background: rgba(255,193,7,0.1);
+            border: 1px solid rgba(255,193,7,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .sync-note p {
+            color: #856404;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .creator-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 创作者动态卡片</h1>
+            <p class="subtitle">创作者信息档案库</p>
+
+            <div class="stats-summary" id="statsSummary">
+                <div class="stat-box">
+                    <div class="number" id="creatorCount">3</div>
+                    <div class="label">创作者</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number" id="totalFans">46.7万</div>
+                    <div class="label">总粉丝</div>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="搜索创作者名称或主题...">
+                <button onclick="searchCreators()">🔍 搜索</button>
+            </div>
+        </div>
+
+        <div class="creator-grid" id="creatorGrid">
+            <!-- 卡片将通过 JavaScript 动态生成 -->
+        </div>
+
+        <div class="sync-note">
+            <p>💡 <strong>数据保存在本地浏览器中</strong> - 每台设备需要单独添加数据</p>
+        </div>
+    </div>
+
+    <!-- 详情模态框 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- 添加创作者模态框 -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeAddModal()">&times;</span>
+            <h2 style="margin-bottom: 30px; text-align: center;">➕ 添加新创作者</h2>
+            <form id="addForm" onsubmit="addCreator(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>抖音名称 *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>头像 (emoji)</label>
+                        <input type="text" name="avatar" placeholder="😊">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>粉丝数</label>
+                        <input type="text" name="fans" placeholder="10万">
+                    </div>
+                    <div class="form-group">
+                        <label>点赞数</label>
+                        <input type="text" name="likes" placeholder="100万">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>抖音主页链接</label>
+                        <input type="url" name="homepage" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>微信号</label>
+                        <input type="text" name="wechat">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>创作者背景 (逗号分隔)</label>
+                    <input type="text" name="background" placeholder="🎮 游戏,✍️ 编剧">
+                </div>
+                <div class="form-group">
+                    <label>视频信息</label>
+                    <textarea name="videos" placeholder="作品名称 - 类型 · 时长"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>视频主题</label>
+                    <input type="text" name="theme">
+                </div>
+                <div class="form-group">
+                    <label>工作进程规划</label>
+                    <textarea name="planning"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>游戏改编想法</label>
+                    <textarea name="ideas"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>其他标签 (逗号分隔)</label>
+                    <input type="text" name="tags">
+                </div>
+                <button type="submit" class="btn-primary">✅ 添加创作者</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 默认创作者数据
+        const defaultCreators = {
+            "creators": [
+                {
+                    "id": 1,
+                    "抖音名称": "诡物志工作室",
+                    "头像": "🎭",
+                    "粉丝数": "15.8万",
+                    "点赞数": "128.5万",
+                    "抖音主页链接": "https://www.douyin.com/user/example1",
+                    "微信号": "guiwuzhi2024",
+                    "创作者背景": "🎮 游戏行业背景,✍️ 编剧团队,🎬 导演",
+                    "视频信息": "《诡物志》第一季 - 短剧类 · 已更新 5集 · 单集20分钟",
+                    "视频主题": "悬疑惊悚、都市传说、东方奇幻、解谜探险",
+                    "工作进程规划": "目前正在大力修改剧本，与XX影视公司商议影视化合作；计划第二季制作长剧情，单集30分钟，共12集。预计2024年Q4上线。",
+                    "游戏改编想法": "希望能做成都互动叙事类游戏，玩家选择影响剧情走向；可以加入收集解谜元素；建议做成都结局设定。",
+                    "其他标签": "可商务合作,接受定制内容"
+                },
+                {
+                    "id": 2,
+                    "抖音名称": "温情短片社",
+                    "头像": "👴",
+                    "粉丝数": "8.6万",
+                    "点赞数": "65.2万",
+                    "抖音主页链接": "https://www.douyin.com/user/example2",
+                    "微信号": "wenqingdp",
+                    "创作者背景": "📽️ 独立导演,🎓 电影学院毕业",
+                    "视频信息": "《爷爷》- 独立短片类 · 8分钟;《幼儿园》- 独立短片类 · 10分钟;《归家》- 独立短片类 · 12分钟",
+                    "视频主题": "亲情温暖、社会现实、人文关怀、治愈系",
+                    "工作进程规划": "正在筹备首部院线短片合集《人间小事》，预计时长45分钟，包含5个独立故事。已与3个品牌达成赞助合作。",
+                    "游戏改编想法": "建议做成都叙事探索类游戏，侧重情感体验；可以加入回忆收集系统；适合开发为互动小说或步行模拟器类型。",
+                    "其他标签": "获多个短片奖项,可授课分享"
+                },
+                {
+                    "id": 3,
+                    "抖音名称": "科幻创想局",
+                    "头像": "🚀",
+                    "粉丝数": "22.3万",
+                    "点赞数": "186.7万",
+                    "抖音主页链接": "https://www.douyin.com/user/example3",
+                    "微信号": "scifibox",
+                    "创作者背景": "🎮 游戏行业背景,📚 科幻作家,🤖 AI技术专家",
+                    "视频信息": "《星际信使》- 科幻系列 · 已更新8集 · 单集15分钟;《AI觉醒》- 科幻短片 · 22分钟",
+                    "视频主题": "硬科幻、人工智能、太空探索、未来科技、赛博朋克",
+                    "工作进程规划": "正在开发《星际信使》互动版，采用AI实时生成剧情；计划制作长片电影，目前在前期策划阶段。",
+                    "游戏改编想法": "强烈建议做成都3A科幻RPG；可以加入太空探索和星球建设元素；适合做成都开放世界+分支剧情结构。",
+                    "其他标签": "有独立IP,可技术合作,游戏开发经验"
+                }
+            ]
+        };
+
+        // 从 localStorage 加载数据，如果没有则使用默认数据
+        function loadCreators() {
+            const saved = localStorage.getItem('creatorsData');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            // 保存默认数据
+            localStorage.setItem('creatorsData', JSON.stringify(defaultCreators));
+            return defaultCreators;
+        }
+
+        // 保存数据到 localStorage
+        function saveCreators(data) {
+            localStorage.setItem('creatorsData', JSON.stringify(data));
+        }
+
+        let creatorsData = loadCreators();
+
+        const colorClasses = ['', 'pink', 'blue', 'green', 'orange'];
+
+        function renderCreators(creators) {
+            const grid = document.getElementById('creatorGrid');
+            grid.innerHTML = '';
+
+            creators.forEach((creator, index) => {
+                const colorClass = colorClasses[index % colorClasses.length];
+                const card = document.createElement('div');
+                card.className = 'creator-card';
+                card.onclick = () => showDetail(creator);
+
+                card.innerHTML = `
+                    <div class="card-header ${colorClass}">
+                        <div class="avatar">${creator['头像']}</div>
+                        <div class="douyin-name">${creator['抖音名称']}</div>
+                        <div class="stats">
+                            <span class="stat-item">👥 粉丝: ${creator['粉丝数']}</span>
+                            <span class="stat-item">❤️ 点赞: ${creator['点赞数']}</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <div class="info-label">视频主题</div>
+                            <div class="info-value">${creator['视频主题']}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">创作者背景</div>
+                            <div class="info-value">
+                                ${creator['创作者背景'] ? creator['创作者背景'].split(',').map(b => `<span class="badge">${b}</span>`).join('') : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 添加卡片
+            const addCard = document.createElement('div');
+            addCard.className = 'add-card';
+            addCard.onclick = () => openAddModal();
+            addCard.innerHTML = `
+                <div class="add-icon">+</div>
+                <div style="font-size: 18px; font-weight: 600; color: white;">添加创作者</div>
+            `;
+            grid.appendChild(addCard);
+
+            // 更新统计
+            updateStats(creators);
+        }
+
+        function updateStats(creators) {
+            document.getElementById('creatorCount').textContent = creators.length;
+
+            // 计算总粉丝（简单估算）
+            let totalFans = 0;
+            creators.forEach(c => {
+                const fans = parseFloat(c['粉丝数']);
+                if (c['粉丝数'] && c['粉丝数'].includes('万')) {
+                    totalFans += fans;
+                }
+            });
+            document.getElementById('totalFans').textContent = totalFans + '万';
+        }
+
+        function showDetail(creator) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="font-size: 60px; margin-bottom: 10px;">${creator['头像']}</div>
+                    <h2 style="font-size: 32px; margin-bottom: 10px;">${creator['抖音名称']}</h2>
+                    <p style="color: #888;">粉丝: ${creator['粉丝数']} | 点赞: ${creator['点赞数']}</p>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">抖音主页</div>
+                    <div class="info-value">
+                        ${creator['抖音主页链接'] ? `<a href="${creator['抖音主页链接']}" target="_blank">${creator['抖音主页链接']}</a>` : '-'}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">微信联系方式</div>
+                    <div class="info-value wechat-info">
+                        <span class="wechat-icon">💬</span>
+                        <span>${creator['微信号'] || '-'}</span>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">创作者背景</div>
+                    <div class="info-value">
+                        ${creator['创作者背景'] ? creator['创作者背景'].split(',').map(b => `<span class="badge">${b}</span>`).join('') : '-'}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">视频信息</div>
+                    <div class="info-value">
+                        ${creator['视频信息'] ? creator['视频信息'].split(';').map(v => `
+                            <div class="video-item">
+                                <div class="video-title">${v.split(' - ')[0]}</div>
+                                <div class="video-meta">${v.split(' - ')[1] || ''}</div>
+                            </div>
+                        `).join('') : '-'}
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">视频主题</div>
+                    <div class="info-value">${creator['视频主题'] || '-'}</div>
+                </div>
+
+                <div class="info-row planning-box">
+                    <div class="info-label">工作进程规划</div>
+                    <div class="info-value">${creator['工作进程规划'] || '-'}</div>
+                </div>
+
+                <div class="info-row ideas-box">
+                    <div class="info-label">游戏改编想法</div>
+                    <div class="info-value">${creator['游戏改编想法'] || '-'}</div>
+                </div>
+
+                <div class="info-row other-box">
+                    <div class="info-label">其他标签</div>
+                    <div class="info-value">
+                        ${creator['其他标签'] ? creator['其他标签'].split(',').map(t => `<span class="tag">${t}</span>`).join('') : '-'}
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn-danger" onclick="deleteCreator(${creator['id']})">🗑️ 删除创作者</button>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('addForm').reset();
+        }
+
+        function addCreator(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+
+            const newCreator = {
+                "id": Date.now(), // 使用时间戳作为唯一ID
+                "抖音名称": formData.get('name') || '',
+                "头像": formData.get('avatar') || '😊',
+                "粉丝数": formData.get('fans') || '',
+                "点赞数": formData.get('likes') || '',
+                "抖音主页链接": formData.get('homepage') || '',
+                "微信号": formData.get('wechat') || '',
+                "创作者背景": formData.get('background') || '',
+                "视频信息": formData.get('videos') || '',
+                "视频主题": formData.get('theme') || '',
+                "工作进程规划": formData.get('planning') || '',
+                "游戏改编想法": formData.get('ideas') || '',
+                "其他标签": formData.get('tags') || ''
+            };
+
+            creatorsData.creators.push(newCreator);
+            saveCreators(creatorsData);
+            renderCreators(creatorsData.creators);
+            closeAddModal();
+
+            // 显示成功提示
+            alert(`✅ 创作者「${newCreator['抖音名称']}」已添加成功！`);
+        }
+
+        function deleteCreator(id) {
+            const creator = creatorsData.creators.find(c => c['id'] === id);
+            if (!creator) return;
+
+            if (confirm(`确定要删除创作者「${creator['抖音名称']}」吗？`)) {
+                creatorsData.creators = creatorsData.creators.filter(c => c['id'] !== id);
+                saveCreators(creatorsData);
+                renderCreators(creatorsData.creators);
+                closeModal();
+                alert(`🗑️ 创作者「${creator['抖音名称']}」已删除！`);
+            }
+        }
+
+        function searchCreators() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            if (!keyword) {
+                renderCreators(creatorsData.creators);
+                return;
+            }
+
+            const filtered = creatorsData.creators.filter(c => {
+                const name = c['抖音名称'] || '';
+                const theme = c['视频主题'] || '';
+                return name.toLowerCase().includes(keyword) || theme.toLowerCase().includes(keyword);
+            });
+            renderCreators(filtered);
+        }
+
+        // 回车键搜索
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                searchCreators();
+            }
+        });
+
+        // 点击模态框外部关闭
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        document.getElementById('addModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAddModal();
+            }
+        });
+
+        // 初始化渲染
+        renderCreators(creatorsData.creators);
+    </script>
+</body>
+</html>
